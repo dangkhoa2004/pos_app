@@ -1,0 +1,978 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens, "liquid glass" style: panels are translucent, blurred and lit from the top edge
+ * over a soft colored backdrop that follows the accent color. Dark is the primary theme.
+ * The light theme and accent variants are applied by src/lib/theme.ts, which writes
+ * --primary / --primary-hover / --primary-muted for the active theme and accent.
+ */
+:root,
+[data-theme="dark"] {
+  --background: #0a0910;
+  /* Translucent fills: they read as glass over the backdrop and over each other. */
+  --surface: rgb(255 255 255 / 0.05);
+  --surface-elevated: rgb(255 255 255 / 0.085);
+  --surface-hover: rgb(255 255 255 / 0.11);
+
+  --primary: #aea7f0;
+  --primary-hover: #c0baff;
+  --primary-muted: #696992;
+  --on-primary: #12111a;
+
+  --text-primary: #ebeaf1;
+  --text-secondary: #a5a4b4;
+  --text-muted: #817f93;
+
+  --accent-pink: #bfaab5;
+
+  --success: #75c9a7;
+  --warning: #f0bd78;
+  --danger: #e98b99;
+
+  --border: rgb(255 255 255 / 0.09);
+  --focus-ring: #c0baff;
+
+  /* Glass material. */
+  --glass-fill: linear-gradient(
+    150deg,
+    rgb(255 255 255 / 0.085),
+    rgb(255 255 255 / 0.03) 42%,
+    rgb(255 255 255 / 0.05)
+  );
+  --glass-fill-strong: linear-gradient(
+    150deg,
+    rgb(44 41 62 / 0.86),
+    rgb(24 22 36 / 0.84) 50%,
+    rgb(30 28 44 / 0.86)
+  );
+  --glass-edge: rgb(255 255 255 / 0.13);
+  --glass-highlight: rgb(255 255 255 / 0.2);
+  --glass-highlight-soft: rgb(255 255 255 / 0.09);
+  --glass-blur: 26px;
+  --glass-shadow: 0 10px 40px -12px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.25);
+  --glass-pill: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.09));
+  --cell-dim: rgb(0 0 0 / 0.16);
+  --backdrop-a: color-mix(in srgb, var(--primary) 46%, transparent);
+  --backdrop-b: color-mix(in srgb, var(--accent-pink) 34%, transparent);
+  --backdrop-c: rgb(96 150 255 / 0.28);
+
+  --row-py: 10px;
+  --card-p: 20px;
+  --gap: 16px;
+
+  /* Badge tones (invoice, table and stock states): foreground, background, border. */
+  --tone-neutral-fg: #c9c8d4;
+  --tone-neutral-bg: rgb(255 255 255 / 0.05);
+  --tone-neutral-border: rgb(255 255 255 / 0.1);
+  --tone-success-fg: #75c9a7;
+  --tone-success-bg: rgb(117 201 167 / 0.1);
+  --tone-success-border: rgb(117 201 167 / 0.24);
+  --tone-warning-fg: #f0bd78;
+  --tone-warning-bg: rgb(240 189 120 / 0.1);
+  --tone-warning-border: rgb(240 189 120 / 0.24);
+  --tone-danger-fg: #f29a86;
+  --tone-danger-bg: rgb(242 154 134 / 0.1);
+  --tone-danger-border: rgb(242 154 134 / 0.24);
+  --tone-info-fg: #9db0ff;
+  --tone-info-bg: rgb(157 176 255 / 0.1);
+  --tone-info-border: rgb(157 176 255 / 0.24);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
+  --nav-active-bg: color-mix(in srgb, var(--primary) 20%, rgb(255 255 255 / 0.06));
+  --switch-off: rgb(255 255 255 / 0.16);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --background: #eceaf6;
+  --surface: rgb(255 255 255 / 0.5);
+  --surface-elevated: rgb(255 255 255 / 0.68);
+  --surface-hover: rgb(255 255 255 / 0.85);
+
+  --primary: #6c5fd6;
+  --primary-hover: #5b4ec4;
+  --primary-muted: #b9b2e8;
+  --on-primary: #ffffff;
+
+  --text-primary: #1b1a24;
+  --text-secondary: #55536a;
+  --text-muted: #6f6d84;
+
+  --accent-pink: #9c6e80;
+
+  --success: #2e9c74;
+  --warning: #a86a1f;
+  --danger: #c2475a;
+
+  --border: rgb(27 26 36 / 0.09);
+  --focus-ring: #6c5fd6;
+
+  --glass-fill: linear-gradient(
+    150deg,
+    rgb(255 255 255 / 0.72),
+    rgb(255 255 255 / 0.46) 45%,
+    rgb(255 255 255 / 0.58)
+  );
+  --glass-fill-strong: linear-gradient(
+    150deg,
+    rgb(255 255 255 / 0.9),
+    rgb(250 249 255 / 0.84) 50%,
+    rgb(255 255 255 / 0.88)
+  );
+  --glass-edge: rgb(255 255 255 / 0.85);
+  --glass-highlight: rgb(255 255 255 / 0.95);
+  --glass-highlight-soft: rgb(255 255 255 / 0.7);
+  --glass-shadow: 0 10px 36px -14px rgb(60 50 120 / 0.28), 0 2px 8px rgb(60 50 120 / 0.08);
+  --glass-pill: linear-gradient(180deg, rgb(255 255 255 / 1), rgb(255 255 255 / 0.8));
+  --cell-dim: rgb(27 26 36 / 0.035);
+  --backdrop-a: color-mix(in srgb, var(--primary) 30%, transparent);
+  --backdrop-b: color-mix(in srgb, #f4a6c8 40%, transparent);
+  --backdrop-c: rgb(120 180 255 / 0.3);
+
+  --tone-neutral-fg: #3f3f46;
+  --tone-neutral-bg: #f1f1f3;
+  --tone-neutral-border: #e1e1e5;
+  --tone-success-fg: #1e8a3a;
+  --tone-success-bg: #e5f4e8;
+  --tone-success-border: #c5e5cc;
+  --tone-warning-fg: #a8570f;
+  --tone-warning-bg: #fdf3dc;
+  --tone-warning-border: #f4e0b5;
+  --tone-danger-fg: #d1401c;
+  --tone-danger-bg: #fdeae5;
+  --tone-danger-border: #f7d2c7;
+  --tone-info-fg: #2b4fd6;
+  --tone-info-bg: #e9edfc;
+  --tone-info-border: #cfd8f7;
+
+  --shadow-sm: 0 1px 2px rgb(27 26 36 / 0.06);
+  --shadow-pop: 0 12px 32px -8px rgb(27 26 36 / 0.18), 0 2px 6px rgb(27 26 36 / 0.06);
+  --nav-active-bg: color-mix(in srgb, var(--primary) 14%, rgb(255 255 255 / 0.6));
+  --switch-off: rgb(27 26 36 / 0.16);
+  color-scheme: light;
+}
+
+[data-density="compact"] {
+  --row-py: 6px;
+  --card-p: 14px;
+  --gap: 10px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-hover: var(--surface-hover);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-muted: var(--primary-muted);
+  --color-on-primary: var(--on-primary);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-accent-pink: var(--accent-pink);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-border: var(--border);
+
+  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --radius-card: 22px;
+  --radius-control: 12px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    /* The backdrop the glass refracts: three soft light pools over a deep base. */
+    background:
+      radial-gradient(55% 60% at 8% 0%, var(--backdrop-a), transparent 70%),
+      radial-gradient(45% 50% at 100% 12%, var(--backdrop-b), transparent 72%),
+      radial-gradient(60% 55% at 72% 105%, var(--backdrop-c), transparent 70%), var(--background);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"] {
+    user-select: text;
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--focus-ring) 75%, transparent);
+    outline-offset: 2px;
+  }
+
+  /* WebView2 also treats many mouse clicks as "focus-visible", which drew a hard ring around
+     whatever was just clicked. The ring is a keyboard aid, so it only shows while the keyboard is
+     being used (main.tsx sets data-input="keyboard" on Tab and clears it on pointer input). */
+  html:not([data-input="keyboard"]) :focus-visible {
+    outline: none;
+  }
+
+  /* Options inside a segmented control or a picker draw their focus ring inside themselves, so
+     it never spills past the group's rounded edge. */
+  [role="group"] > button:focus-visible,
+  [role="radiogroup"] > button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+
+  /* No scrollbars anywhere: every area still scrolls with the wheel, touchpad and keyboard. */
+  * {
+    scrollbar-width: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Reduced motion: honour the OS preference by removing transitions and animations. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes pos-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pos-shimmer {
+  from {
+    background-position: -200px 0;
+  }
+  to {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+@keyframes pos-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pos-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pos-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pos-zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pos-zoom-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* Calendar paging: the new range slides in from the side it comes from, like turning a page. */
+@keyframes pos-slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pos-slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-slide-next {
+  animation: pos-slide-from-right 280ms var(--ease-out) both;
+}
+
+.animate-slide-prev {
+  animation: pos-slide-from-left 280ms var(--ease-out) both;
+}
+
+/* Details panel: the column grows from the right edge while the card slides in. */
+@keyframes pos-aside-in {
+  from {
+    width: 0;
+  }
+  to {
+    width: 404px;
+  }
+}
+
+@keyframes pos-aside-out {
+  from {
+    width: 404px;
+    opacity: 1;
+  }
+  to {
+    width: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes pos-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-aside-in {
+  animation: pos-aside-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-aside-out {
+  animation: pos-aside-out 260ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.animate-panel-in {
+  animation: pos-panel-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-enter {
+  animation: pos-fade-in 220ms var(--ease-out) both;
+}
+
+@keyframes pos-window-exit {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes pos-window-zoom {
+  from {
+    opacity: 0.82;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+#root.window-exit {
+  animation: pos-window-exit 180ms ease-in both;
+}
+
+#root.window-zoom {
+  animation: pos-window-zoom 240ms var(--ease-out) both;
+}
+
+/* Component classes live in the components layer so Tailwind utilities can still override them. */
+@layer components {
+  /* ---- Glass ----------------------------------------------------------------------------- */
+
+  /* A translucent panel: blurred backdrop, bright top edge, soft drop shadow. */
+  .glass {
+    background: var(--glass-fill);
+    border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 rgb(255 255 255 / 0.03),
+      var(--glass-shadow);
+  }
+  /* Denser glass for things that float over content (dialogs, menus, notices). */
+  .glass-strong {
+    background: var(--glass-fill-strong);
+    border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    backdrop-filter: blur(32px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 24px 60px -16px rgb(0 0 0 / 0.55),
+      0 4px 14px rgb(0 0 0 / 0.2);
+  }
+  /* Thin glass for bars (title bar). */
+  .glass-bar {
+    background: var(--surface);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    border-bottom: 1px solid var(--border);
+  }
+  /* The raised capsule inside segmented controls. */
+  .glass-pill {
+    background: var(--glass-pill);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 2px 8px -2px rgb(0 0 0 / 0.3),
+      0 0 0 1px var(--glass-edge);
+  }
+
+  /* A small glass chip (badges, picker options). */
+  .glass-chip {
+    background: var(--glass-fill);
+    border: 1px solid var(--glass-edge);
+    box-shadow: inset 0 1px 0 var(--glass-highlight-soft);
+  }
+  .glass-chip-active {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 70%),
+      color-mix(in srgb, var(--primary) 18%, transparent);
+    border: 1px solid color-mix(in srgb, var(--primary) 55%, var(--glass-edge));
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 6px 18px -10px color-mix(in srgb, var(--primary) 90%, transparent);
+  }
+
+  /* Scrolls normally (wheel, touchpad, keyboard) but draws no scrollbar. */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ---- Buttons --------------------------------------------------------------------------- */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 160ms var(--ease-out),
+      border-color 160ms var(--ease-out),
+      color 160ms var(--ease-out),
+      box-shadow 200ms var(--ease-out),
+      transform 120ms var(--ease-out);
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .btn-sm {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .btn-md {
+    height: 36px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+  .btn-lg {
+    height: 46px;
+    padding: 0 22px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .btn-icon {
+    height: 32px;
+    width: 32px;
+  }
+
+  /* Tinted liquid: the accent with a glossy top half and a light rim. */
+  .btn-primary {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 55%), var(--primary);
+    color: var(--on-primary);
+    border-color: rgb(255 255 255 / 0.3);
+    box-shadow:
+      0 6px 18px -8px color-mix(in srgb, var(--primary) 80%, transparent),
+      inset 0 1px 0 rgb(255 255 255 / 0.45);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.36), rgb(255 255 255 / 0) 55%),
+      var(--primary-hover);
+    box-shadow:
+      0 10px 24px -8px color-mix(in srgb, var(--primary) 85%, transparent),
+      inset 0 1px 0 rgb(255 255 255 / 0.5);
+  }
+
+  .btn-secondary {
+    background: var(--glass-fill);
+    color: var(--text-primary);
+    border-color: var(--glass-edge);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 2px 8px -2px rgb(0 0 0 / 0.25);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--surface-hover);
+    border-color: color-mix(in srgb, var(--primary) 40%, var(--glass-edge));
+  }
+
+  /* Clear until touched, then a small glass bubble appears under it. */
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--glass-fill);
+    color: var(--text-primary);
+    border-color: var(--glass-edge);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 2px 8px -3px rgb(0 0 0 / 0.3);
+  }
+
+  /* Red-tinted glass. */
+  .btn-danger {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 60%),
+      color-mix(in srgb, var(--danger) 16%, transparent);
+    color: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 34%, transparent);
+    box-shadow: inset 0 1px 0 var(--glass-highlight-soft);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 55%), var(--danger);
+    color: var(--on-primary);
+    border-color: rgb(255 255 255 / 0.3);
+    box-shadow:
+      0 6px 18px -8px color-mix(in srgb, var(--danger) 80%, transparent),
+      inset 0 1px 0 rgb(255 255 255 / 0.45);
+  }
+
+  /* ---- Text fields and select trigger ---------------------------------------------------- */
+
+  .control {
+    width: 100%;
+    min-height: 36px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--glass-edge);
+    background: var(--glass-fill);
+    padding: 7px 12px;
+    font-size: 14px;
+    color: var(--text-primary);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight-soft),
+      0 1px 3px rgb(0 0 0 / 0.12);
+    outline: none;
+    transition:
+      border-color 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out),
+      background-color 160ms var(--ease-out);
+  }
+  .control::placeholder {
+    color: var(--text-muted);
+  }
+  .control:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  }
+  .control:focus,
+  .control:focus-visible,
+  .control[data-state="open"] {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+    outline: none;
+  }
+  .control[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  .control:disabled,
+  .control[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* ---- Select popover -------------------------------------------------------------------- */
+
+  .select-content {
+    z-index: 60;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--glass-fill-strong);
+    border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    backdrop-filter: blur(32px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 18px 44px -14px rgb(0 0 0 / 0.5);
+    transform-origin: var(--radix-select-content-transform-origin);
+    animation: pos-pop-in 160ms var(--ease-out);
+  }
+  .select-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 6px 32px 6px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--text-primary);
+    cursor: pointer;
+    outline: none;
+    transition: background-color 120ms var(--ease-out);
+  }
+  .select-item[data-highlighted] {
+    background: var(--surface-hover);
+  }
+  .select-item[data-state="checked"] {
+    color: var(--primary);
+    font-weight: 500;
+  }
+  .select-item[data-disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ---- Switch ---------------------------------------------------------------------------- */
+
+  .switch {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    width: 42px;
+    height: 24px;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--switch-off);
+    cursor: pointer;
+    transition: background-color 220ms var(--ease-out);
+  }
+  .switch {
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+  }
+  .switch[data-state="checked"] {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.25), rgb(255 255 255 / 0) 60%), var(--primary);
+  }
+  .switch:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .switch-thumb {
+    display: block;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+    transition: transform 220ms var(--ease-out);
+  }
+  .switch-thumb[data-state="checked"] {
+    transform: translateX(18px);
+  }
+
+  /* ---- Dialogs and tooltips -------------------------------------------------------------- */
+
+  .dialog-overlay[data-state="open"] {
+    animation: pos-fade 180ms var(--ease-out);
+  }
+  .dialog-overlay[data-state="closed"] {
+    animation: pos-fade-out 140ms ease-in;
+  }
+  .dialog-content[data-state="open"] {
+    animation: pos-zoom-in 200ms var(--ease-out);
+  }
+  .dialog-content[data-state="closed"] {
+    animation: pos-zoom-out 140ms ease-in;
+  }
+  .tooltip-content[data-state="delayed-open"],
+  .tooltip-content[data-state="instant-open"] {
+    animation: pos-pop-in 140ms var(--ease-out);
+  }
+
+  /* ---- Tone badges --------------------------------------------------------------------- */
+
+  .tone-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px 0 7px;
+    border-radius: 999px;
+    border: 1px solid var(--sb-border);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 65%), var(--sb-bg);
+    color: var(--sb-fg);
+    box-shadow: inset 0 1px 0 var(--glass-highlight-soft);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      background-color 200ms var(--ease-out),
+      border-color 200ms var(--ease-out),
+      color 200ms var(--ease-out);
+  }
+  .tone-badge-sm {
+    height: 22px;
+    gap: 5px;
+    padding: 0 8px 0 5px;
+    border-radius: 999px;
+    font-size: 11.5px;
+  }
+  .tone-neutral {
+    --sb-fg: var(--tone-neutral-fg);
+    --sb-bg: var(--tone-neutral-bg);
+    --sb-border: var(--tone-neutral-border);
+  }
+  .tone-success {
+    --sb-fg: var(--tone-success-fg);
+    --sb-bg: var(--tone-success-bg);
+    --sb-border: var(--tone-success-border);
+  }
+  .tone-warning {
+    --sb-fg: var(--tone-warning-fg);
+    --sb-bg: var(--tone-warning-bg);
+    --sb-border: var(--tone-warning-border);
+  }
+  .tone-danger {
+    --sb-fg: var(--tone-danger-fg);
+    --sb-bg: var(--tone-danger-bg);
+    --sb-border: var(--tone-danger-border);
+  }
+  .tone-info {
+    --sb-fg: var(--tone-info-fg);
+    --sb-bg: var(--tone-info-bg);
+    --sb-border: var(--tone-info-border);
+  }
+
+  /* ---- Data table ------------------------------------------------------------------------ */
+
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13.5px;
+  }
+  .data-table th {
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: var(--row-py) 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-primary);
+    vertical-align: middle;
+  }
+  .data-table tbody tr {
+    transition: background-color 150ms var(--ease-out);
+  }
+  .data-table tbody tr:hover {
+    background: var(--surface);
+  }
+  .data-table tbody tr[data-clickable="true"] {
+    cursor: pointer;
+  }
+  .data-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Product tile on the sales screen. */
+  .product-tile {
+    transition:
+      transform 160ms var(--ease-out),
+      border-color 160ms var(--ease-out),
+      background-color 160ms var(--ease-out);
+  }
+  .product-tile:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--glass-edge));
+  }
+  .product-tile:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  /* ---- Sidebar --------------------------------------------------------------------------- */
+
+  .nav-item {
+    transition:
+      background-color 180ms var(--ease-out),
+      color 180ms var(--ease-out);
+  }
+  .nav-item {
+    color: var(--text-secondary);
+  }
+  .nav-item:hover {
+    background: var(--surface);
+    color: var(--text-primary);
+    box-shadow: inset 0 1px 0 var(--glass-highlight-soft);
+  }
+  .nav-item[data-active="true"] {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 70%),
+      var(--nav-active-bg);
+    color: var(--text-primary);
+    font-weight: 500;
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 0 0 1px var(--glass-edge);
+  }
+  .nav-item svg {
+    transition: color 180ms var(--ease-out);
+  }
+  .nav-item[data-active="true"] svg {
+    color: var(--primary);
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--text-primary) 6%, transparent),
+      transparent
+    )
+    var(--surface-elevated);
+  background-size:
+    200px 100%,
+    100% 100%;
+  background-repeat: no-repeat;
+  animation: pos-shimmer 1.2s linear infinite;
+  border-radius: 8px;
+}
+
+/* Skip layout and paint for distant rows. Remember actual heights after scrolling. */
+[data-long-list="true"] .row-pad {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 40px;
+  flex-shrink: 0;
+}
+
+.row-pad {
+  padding-block: var(--row-py);
+}
+
+.card-pad {
+  padding: var(--card-p);
+}
+
+/* Phones: keep content clear of the status bar and the gesture bar (Android draws edge to edge). */
+.safe-top {
+  padding-top: max(env(safe-area-inset-top), 0.5rem);
+}
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+.animate-drawer {
+  animation: drawer-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-drawer {
+    animation: none;
+  }
+}
+
+/* Printing a receipt: only the element marked data-print is put on paper. */
+@media print {
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    overflow: visible;
+  }
+  body * {
+    visibility: hidden;
+  }
+  [data-print],
+  [data-print] * {
+    visibility: visible;
+    color: #000 !important;
+  }
+  [data-print] {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 80mm;
+    padding: 4mm;
+    background: #fff !important;
+  }
+  [data-print-hide] {
+    display: none !important;
+  }
+}

@@ -1,0 +1,33 @@
+[package]
+name = "pos-api"
+version = "0.1.0"
+description = "POS App REST API: Axum + MySQL (XAMPP)."
+authors = ["Cao Đăng Khoa"]
+license = "MIT"
+repository = "https://github.com/dangkhoa2004/pos_app"
+edition = "2021"
+rust-version = "1.82"
+
+[lib]
+name = "pos_api"
+path = "src/lib.rs"
+
+[[bin]]
+name = "pos-api"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8", features = ["multipart"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
+tower-http = { version = "0.6", features = ["cors", "fs", "trace"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "mysql", "chrono", "rust_decimal", "macros"] }
+rust_decimal = { version = "1", features = ["serde-float"] }
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+argon2 = "0.5"
+rand = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+dotenvy = "0.15"
